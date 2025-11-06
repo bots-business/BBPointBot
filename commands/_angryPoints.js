@@ -7,6 +7,7 @@
   answer: 
   keyboard: 
   aliases: 
+  group: 
 CMD*/
 
 var availableAngryPoints = Libs.ResourcesLib.userRes("availableAngryPoints");

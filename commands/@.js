@@ -1,95 +1,138 @@
 /*CMD
   command: @
   help: 
-  need_reply: 
+  need_reply: false
   auto_retry_time: 
   folder: 
-  answer: 
-  keyboard: 
+
+  <<ANSWER
+
+  ANSWER
+
+  <<KEYBOARD
+
+  KEYBOARD
   aliases: 
+  group: 
 CMD*/
 
-function isAdmin(){
-  var admin_id = AdminPanel.getFieldValue({
-    panel_name: "AdminInfo", // panel name
-    field_name: "ADMIN_ID" // field name
+// Command: @
+
+// Check if current user is the main bot admin
+function isAdmin() {
+  const admin_id = AdminPanel.getFieldValue({
+    panel_name: "AdminInfo",
+    field_name: "ADMIN_ID"
   })
-  return user.id == admin_id
+  return user && parseInt(admin_id, 10) === user.id
 }
 
-function isNumeric(value){
-  return value.match(/^-{0,1}\d+$/)
+// Validate numeric value
+function isNumeric(value) {
+  return /^-?\d+$/.test(value)
 }
 
-function broadcastToChanell(text){
-  var chanell = AdminPanel.getFieldValue({
-    panel_name: "Options", // panel name
-    field_name: "InfoChannel" // field name
+// Escape HTML special characters
+function escapeHTML(str) {
+  if (!str) return ""
+  return String(str).replace(
+    /[&<>]/g,
+    t => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[t])
+  )
+}
+
+// Format a user's display name
+function getUserSimpleName(u) {
+  if (!u) return "Unknown"
+  if (u.username) return `@${u.username}`
+  if (u.first_name) return escapeHTML(u.first_name)
+  if (u.last_name) return escapeHTML(u.last_name)
+  return "User"
+}
+
+// Format current date and time as readable string
+function formatTimestamp() {
+  const now = new Date()
+  const yyyy = now.getFullYear()
+  const mm = String(now.getMonth() + 1).padStart(2, "0")
+  const dd = String(now.getDate()).padStart(2, "0")
+  const hh = String(now.getHours()).padStart(2, "0")
+  const min = String(now.getMinutes()).padStart(2, "0")
+  return `${yyyy}-${mm}-${dd} ${hh}:${min}`
+}
+
+// Send message to info channel for logs or announcements
+function broadcastToChannel(text) {
+  let channel =
+    AdminPanel.getFieldValue({
+      panel_name: "Options",
+      field_name: "InfoChannel"
+    }) || ""
+
+  channel = channel.trim() || "@BBPointBotNew"
+
+  Api.sendMessage({
+    chat_id: channel,
+    text,
+    parse_mode: "HTML"
   })
-
-  Api.sendMessage({ chat_id: chanell, text: text  } );
 }
 
-function broadcastOperation(amount, from_user, to_user, operation){
-  if(amount==0){ return }
+// Build and broadcast operation details (transfer, punishment, etc.)
+function broadcastOperation(amount, from_user, to_user, reason, muteInfo) {
+  if (!amount || amount === 0) return
 
-  let prefix = "+";
-  if(amount<0){ prefix = "-" }
+  const prefix = amount > 0 ? "+" : ""
+  const timestamp = formatTimestamp()
 
-  let name = isAdmin() ? "admin" : Libs.commonLib.getNameFor(from_user);
-  let other_name = Libs.commonLib.getNameFor(to_user);
-  if(operation){ operation+= "\n" }
-  if(!operation){ operation = "" }
-  broadcastToChanell(operation + name + " > " + other_name + ": " + prefix + amount + "💎");
+  const fromName = isAdmin() ? "Admin" : getUserSimpleName(from_user)
+  const toName = getUserSimpleName(to_user)
+
+  let base = `📅 ${timestamp} | ${fromName} > ${toName}: ${prefix}${amount} 💎`
+
+  if (muteInfo && amount < 0) {
+    base += ` (Punishment: ${muteInfo})`
+  } else if (muteInfo && amount > 0) {
+    base += ` (Unban: ${muteInfo})`
+  }
+
+  if (reason && reason.trim() !== "") {
+    const cleaned = reason.replace(/^-+\s*/, "")
+    base += `\n📝 Reason: ${escapeHTML(cleaned)}`
+  }
+
+  broadcastToChannel(base)
 }
 
-function transferPoint(){
-  res.removeAnyway(1)
-  anotherRes = Libs.ResourcesLib.anotherUserRes("BBPoint", answer.answer_from_id);
-  anotherRes.add(1);
-}
-
-function showAlert(text){
+// Display alert popup for callback query
+function showAlert(text) {
   Api.answerCallbackQuery({
-    callback_query_id: req.request_id,
-    text: text,
-    show_alert: true // or false - for alert on top
+    callback_query_id:
+      typeof req !== "undefined" && req.request_id ? req.request_id : "",
+    text,
+    show_alert: true
   })
 }
 
-function havePointOnRequest(req){
-  let res = Libs.ResourcesLib.userRes("BBPoint");
-
-  if(!res.have(req.amount)){
-     showAlert("Not enough 💎.\nYou have only: " +
-        res.value() + "💎");
-     return
-  }
-  return true
-}
-
-function parseRequestParams(){
-  // we have params like req10-X-points-to-TgID
-  // return { amount: X, transferred_to_tg_id: Y }
-  if(params==""){ return }
-
-  let arr = params.split("-")
-  let webhook_url = Bot.getProperty("extUrl_" + arr[0].split("req")[1]);
-
+// Parse incoming request parameters for webhook data
+function parseRequestParams() {
+  if (!params || params === "") return null
+  const arr = params.split("-")
+  const webhook_id = (arr[0] || "").split("req")[1]
+  const webhook_url = Bot.getProperty("extUrl_" + webhook_id)
   return {
-     webhook_url: webhook_url,
-     amount: parseInt(arr[1]),
-     transferred_to_tg_id: arr[4],  // telegram id
-     message_id: arr[5],
-     request_id: arr[6],
-     // sometime we have JSON parse error winh first_name, last_name
-     // make json without thems
-     user: {
-       id: user.id,
-       telegramid: user.telegramid,
-       username: user.username,
-       language_code: user.language_code,
-       created_at: user.created_at 
-     }
+    webhook_url,
+    amount: parseInt(arr[1], 10),
+    transferred_to_tg_id: arr[4],
+    message_id: arr[5],
+    request_id: arr[6],
+    user: {
+      id: user.id,
+      telegramid: user.telegramid,
+      username: user.username,
+      language_code: user.language_code,
+      created_at: user.created_at
+    }
   }
 }
+

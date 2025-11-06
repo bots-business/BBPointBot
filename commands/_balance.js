@@ -1,19 +1,25 @@
 /*CMD
   command: /balance
   help: 
-  need_reply: 
+  need_reply: false
   auto_retry_time: 
   folder: 
-  answer: 
+
+  <<ANSWER
+
+  ANSWER
 
   <<KEYBOARD
 
   KEYBOARD
   aliases: 💎 balance
+  group: 
 CMD*/
 
-if(chat.chat_type!="private"){ return }
+if (chat.chat_type != "private") {
+  return
+}
 
-let res = Libs.ResourcesLib.userRes("BBPoint");
-Bot.sendMessage("You have: " + res.value() + "💎");
+let res = Libs.ResourcesLib.userRes("BBPoint")
+Bot.sendMessage("You have: " + res.value() + "💎")
 

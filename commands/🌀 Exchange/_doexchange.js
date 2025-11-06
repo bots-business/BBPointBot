@@ -13,6 +13,7 @@ Use negative number to exchange
   ANSWER
   keyboard: 
   aliases: 
+  group: 
 CMD*/
 
 // it is avaible only for BB Admin

@@ -4,9 +4,13 @@
   need_reply: 
   auto_retry_time: 
   folder: 🌀 Exchange
-  answer: 
+
+  <<ANSWER
+
+  ANSWER
   keyboard: 
   aliases: 🌀 exchange
+  group: 
 CMD*/
 
 if(chat.chat_type!="private"){ return }
