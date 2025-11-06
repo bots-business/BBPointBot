@@ -13,5 +13,6 @@ https://help.bots.business/how-to-link-chat-account-with-bb-account
   ANSWER
   keyboard: 
   aliases: 
+  group: 
 CMD*/
 

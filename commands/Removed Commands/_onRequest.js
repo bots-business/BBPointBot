@@ -1,12 +1,19 @@
 /*CMD
   command: /onRequest
   help: 
-  need_reply: 
+  need_reply: false
   auto_retry_time: 
-  folder: Payment Service
-  answer: 
-  keyboard: 
+  folder: Removed Commands
+
+  <<ANSWER
+
+  ANSWER
+
+  <<KEYBOARD
+
+  KEYBOARD
   aliases: 
+  group: 
 CMD*/
 
 let amount = params.split('-')[1];
@@ -22,3 +29,5 @@ Bot.sendInlineKeyboard(
   "⚠ Do you really want to transfer: \n\n*" + amount + "* 💎 BB Point?" + 
   "\n\nYou have: " + res.value() + " 💎 BB Point."
 )
+
+//this is old code. ive updated buttons here and already used in /start Command no more seperate Command for this.

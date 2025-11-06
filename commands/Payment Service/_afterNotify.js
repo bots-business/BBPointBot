@@ -7,6 +7,7 @@
   answer: 
   keyboard: 
   aliases: 
+  group: 
 CMD*/
 
 let req = parseRequestParams() // { amount: X, transferred_to_tg_id: Y }

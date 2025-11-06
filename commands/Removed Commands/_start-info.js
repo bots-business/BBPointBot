@@ -1,9 +1,9 @@
 /*CMD
   command: /start-info
   help: 
-  need_reply: 
+  need_reply: false
   auto_retry_time: 
-  folder: 
+  folder: Removed Commands
 
   <<ANSWER
 Hello!
@@ -30,5 +30,7 @@ See [help article](https://help.bots.business/store/bbpointbot)
   ANSWER
   keyboard: 💎 Balance, 🌀 Exchange
   aliases: 
+  group: 
 CMD*/
 
+// now this is available in /start Command, changed the Inline keyboard with Inline buttons

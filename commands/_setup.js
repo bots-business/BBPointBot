@@ -1,15 +1,22 @@
 /*CMD
   command: /setup
   help: 
-  need_reply: 
+  need_reply: false
   auto_retry_time: 
   folder: 
-  answer: 
-  keyboard: 
+
+  <<ANSWER
+
+  ANSWER
+
+  <<KEYBOARD
+
+  KEYBOARD
   aliases: 
+  group: 
 CMD*/
 
-return // remove this for setup
+//return // remove this for setup
 
 var panel = {
   // Panel title

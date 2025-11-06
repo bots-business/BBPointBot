@@ -1,12 +1,19 @@
 /*CMD
   command: /acceptRequest
   help: 
-  need_reply: 
+  need_reply: false
   auto_retry_time: 
-  folder: Payment Service
-  answer: 
-  keyboard: 
+  folder: Removed Commands
+
+  <<ANSWER
+
+  ANSWER
+
+  <<KEYBOARD
+
+  KEYBOARD
   aliases: 
+  group: 
 CMD*/
 
 // we have params like req10-X-points-to-TgID
@@ -24,3 +31,4 @@ HTTP.post( {
    body: req
 })
 
+// For this ive made the /runTransfer new Command please Check

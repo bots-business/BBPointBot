@@ -7,6 +7,7 @@
   answer: Please enter any secret symbols
   keyboard: 
   aliases: 
+  group: 
 CMD*/
 
 // send this link only in PM - secure reason

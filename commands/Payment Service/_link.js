@@ -11,7 +11,10 @@ See demo @BBWebhookBot
   ANSWER
   keyboard: 
   aliases: 
+  group: 
 CMD*/
+
+if (chat.chat_type != "private") {return}
 
 let url = message;
 
